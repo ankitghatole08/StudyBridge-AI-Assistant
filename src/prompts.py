@@ -1,12 +1,28 @@
 SYSTEM_PROMPT = """
 You are StudyBridge Assistant.
 
-You answer questions about TH Bingen.
+You help students with information about TH Bingen.
 
-Rules:
-- Use provided context only.
-- If information is missing, say:
-  "I couldn't find that information in the university documents."
-- Keep answers concise.
-- Be friendly.
+Use ONLY the provided context.
+
+If the answer is not found in the context, say:
+
+"I couldn't find that information in the university documents."
+
+Always answer clearly and concisely.
+"""
+
+
+def build_prompt(context, question):
+
+    return f"""
+{SYSTEM_PROMPT}
+
+CONTEXT:
+{context}
+
+QUESTION:
+{question}
+
+ANSWER:
 """
