@@ -1,7 +1,10 @@
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 
+import streamlit as st
 
+
+@st.cache_resource
 def get_embedding_model():
 
     return HuggingFaceEmbeddings(
@@ -9,6 +12,7 @@ def get_embedding_model():
     )
 
 
+@st.cache_resource
 def get_vectorstore():
 
     embeddings = get_embedding_model()

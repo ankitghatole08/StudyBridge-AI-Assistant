@@ -1,7 +1,10 @@
+import time
+
 import streamlit as st
 
 from src.llm import load_llm
 from src.utils import initialize_session
+from src.utils import clear_chat
 
 from src.rag import retrieve_context
 from src.prompts import build_prompt
@@ -17,21 +20,45 @@ initialize_session()
 
 llm = load_llm()
 
-st.title("🎓 StudyBridge Assistant")
-
-st.caption("TH Bingen Student Assistant")
-
 with st.sidebar:
 
-    st.header("Quick Questions")
+    st.title("🎓 StudyBridge")
 
-    st.write("• Application Process")
+    st.markdown("---")
 
-    st.write("• Tuition Fees")
+    st.subheader("Quick Questions")
 
-    st.write("• Dormitories")
+    if st.button("Application Process"):
+        st.session_state.quick_question = (
+            "How do I apply?"
+        )
 
-    st.write("• Visa Information")
+    if st.button("Student Visa"):
+        st.session_state.quick_question = (
+            "How do I get a student visa?"
+        )
+
+    if st.button("Dormitories"):
+        st.session_state.quick_question = (
+            "What dormitories are available?"
+        )
+
+    if st.button("Master Programs"):
+        st.session_state.quick_question = (
+            "What master's programs are offered?"
+        )
+
+    st.markdown("---")
+
+    if st.button("Clear Chat"):
+        clear_chat()
+        st.rerun()
+
+st.title("🎓 StudyBridge Assistant")
+
+st.caption(
+    "TH Bingen University Information Assistant"
+)
 
 for msg in st.session_state.messages:
 
@@ -40,8 +67,14 @@ for msg in st.session_state.messages:
         st.markdown(msg["content"])
 
 question = st.chat_input(
-    "Ask a question about TH Bingen"
+    "Ask a question..."
 )
+
+if "quick_question" in st.session_state:
+
+    question = st.session_state.quick_question
+
+    del st.session_state.quick_question
 
 if question:
 
@@ -56,42 +89,54 @@ if question:
 
         st.markdown(question)
 
-    with st.spinner("Searching documents..."):
+    with st.chat_message("assistant"):
 
-        context, sources = retrieve_context(
-            question
-        )
+        with st.spinner("Searching documents..."):
 
-        prompt = build_prompt(
-            context,
-            question
-        )
+            context, sources, docs = retrieve_context(
+                question
+            )
 
-        response = llm.invoke(
-            prompt
-        )
+            prompt = build_prompt(
+                context,
+                question
+            )
 
-        answer = response.content
+            response = llm.invoke(prompt)
 
-        source_text = "\n".join(
-            [f"- {s}" for s in sources]
-        )
+            answer = response.content
 
-        final_answer = f"""
+        placeholder = st.empty()
+
+        streamed = ""
+
+        for word in answer.split():
+
+            streamed += word + " "
+
+            placeholder.markdown(streamed)
+
+            time.sleep(0.01)
+
+        st.markdown("### Sources")
+
+        for source in sources:
+
+            with st.expander(source):
+
+                st.write("Retrieved document used.")
+
+        final_message = f"""
 {answer}
 
 ### Sources
 
-{source_text}
+{chr(10).join(f"- {s}" for s in sources)}
 """
 
     st.session_state.messages.append(
         {
             "role": "assistant",
-            "content": final_answer
+            "content": final_message
         }
     )
-
-    with st.chat_message("assistant"):
-
-        st.markdown(final_answer)
