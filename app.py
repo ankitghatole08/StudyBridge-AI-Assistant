@@ -3,8 +3,13 @@ import time
 import streamlit as st
 
 from src.llm import load_llm
-from src.utils import initialize_session
-from src.utils import clear_chat
+from src.memory import get_chat_history
+
+from src.utils import (
+    initialize_session,
+    clear_chat,
+    export_chat
+)
 
 from src.rag import retrieve_context
 from src.prompts import build_prompt
@@ -51,8 +56,17 @@ with st.sidebar:
     st.markdown("---")
 
     if st.button("Clear Chat"):
+
         clear_chat()
+
         st.rerun()
+
+    st.download_button(
+        label="Export Chat",
+        data=export_chat(),
+        file_name="studybridge_chat.json",
+        mime="application/json"
+    )
 
 st.title("🎓 StudyBridge Assistant")
 
@@ -97,14 +111,30 @@ if question:
                 question
             )
 
-            prompt = build_prompt(
-                context,
-                question
-            )
+            if not context.strip():
 
-            response = llm.invoke(prompt)
+                answer = (
+                    "I couldn't find that information "
+                    "in the university documents."
+                )
 
-            answer = response.content
+            else:
+
+                history = get_chat_history(
+                    st.session_state.messages
+                )
+
+                prompt = build_prompt(
+                    context,
+                    question,
+                    history
+                )
+
+                response = llm.invoke(
+                    prompt
+                )
+
+                answer = response.content
 
         placeholder = st.empty()
 
@@ -118,13 +148,19 @@ if question:
 
             time.sleep(0.01)
 
-        st.markdown("### Sources")
+        if sources:
 
-        for source in sources:
+            st.markdown(
+                "### Sources"
+            )
 
-            with st.expander(source):
+            for source in sources:
 
-                st.write("Retrieved document used.")
+                with st.expander(source):
+
+                    st.write(
+                        "Document used for answer generation."
+                    )
 
         final_message = f"""
 {answer}

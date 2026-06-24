@@ -1,7 +1,10 @@
 from src.vectorstore import get_vectorstore
 
 
-def retrieve_context(query, k=5):
+def retrieve_context(
+    query,
+    k=6
+):
 
     db = get_vectorstore()
 
@@ -20,12 +23,12 @@ def retrieve_context(query, k=5):
             doc.page_content
         )
 
-        source = doc.metadata.get(
-            "source",
-            "Unknown Source"
+        sources.append(
+            doc.metadata.get(
+                "source",
+                "Unknown Source"
+            )
         )
-
-        sources.append(source)
 
     return (
         "\n\n".join(context_parts),
