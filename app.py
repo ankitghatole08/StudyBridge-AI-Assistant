@@ -2,6 +2,13 @@ import time
 
 import streamlit as st
 
+from src.catalog import (
+    get_masters,
+    get_bachelors,
+    get_special_programs,
+    get_english_programs
+)
+
 from src.llm import load_llm
 from src.memory import get_chat_history
 
@@ -50,15 +57,18 @@ with st.sidebar:
 
     if st.button("Master Programs"):
         st.session_state.quick_question = (
-            "What master's programs are offered?"
+            "What master's programs are available?"
+        )
+
+    if st.button("English Programs"):
+        st.session_state.quick_question = (
+            "Which programs are taught in English?"
         )
 
     st.markdown("---")
 
     if st.button("Clear Chat"):
-
         clear_chat()
-
         st.rerun()
 
     st.download_button(
@@ -77,7 +87,6 @@ st.caption(
 for msg in st.session_state.messages:
 
     with st.chat_message(msg["role"]):
-
         st.markdown(msg["content"])
 
 question = st.chat_input(
@@ -100,8 +109,141 @@ if question:
     )
 
     with st.chat_message("user"):
-
         st.markdown(question)
+
+    normalized = question.lower()
+
+    # =========================
+    # MASTER PROGRAMS ROUTE
+    # =========================
+
+    if (
+        "master" in normalized
+        and (
+            "program" in normalized
+            or "course" in normalized
+        )
+    ):
+
+        programs = get_masters()
+
+        answer = "### Available Master's Programs\n\n"
+
+        for p in programs:
+            answer += f"- {p['program_name']}\n"
+
+        with st.chat_message("assistant"):
+            st.markdown(answer)
+
+        st.session_state.messages.append(
+            {
+                "role": "assistant",
+                "content": answer
+            }
+        )
+
+        st.stop()
+
+    # =========================
+    # ENGLISH PROGRAMS ROUTE
+    # =========================
+
+    if (
+        "english" in normalized
+        and (
+            "program" in normalized
+            or "course" in normalized
+        )
+    ):
+
+        programs = get_english_programs()
+
+        answer = "### English-Taught Programs\n\n"
+
+        if not programs:
+
+            answer += (
+                "No English-taught programs "
+                "found in catalog."
+            )
+
+        else:
+
+            for p in programs:
+
+                answer += (
+                    f"- {p['program_name']}"
+                )
+
+                if p.get("duration"):
+                    answer += (
+                        f" ({p['duration']})"
+                    )
+
+                answer += "\n"
+
+        with st.chat_message("assistant"):
+            st.markdown(answer)
+
+        st.session_state.messages.append(
+            {
+                "role": "assistant",
+                "content": answer
+            }
+        )
+
+        st.stop()
+
+    # =========================
+    # COMPUTER SCIENCE PROGRAM
+    # =========================
+
+    if (
+        "computer science" in normalized
+        or "informatics" in normalized
+    ):
+
+        programs = get_special_programs()
+
+        answer = ""
+
+        for p in programs:
+
+            if (
+                "computer science"
+                in p["program_name"].lower()
+            ):
+
+                answer = f"""
+### {p['program_name']}
+
+- Degree: {p.get('degree', 'N/A')}
+- Language: {p.get('language', 'N/A')}
+- Duration: {p.get('duration', 'N/A')}
+- ECTS: {p.get('ects', 'N/A')}
+- Tuition: {p.get('tuition', 'N/A')}
+- Semester Fee: {p.get('semester_fee', 'N/A')}
+"""
+
+                break
+
+        if answer:
+
+            with st.chat_message("assistant"):
+                st.markdown(answer)
+
+            st.session_state.messages.append(
+                {
+                    "role": "assistant",
+                    "content": answer
+                }
+            )
+
+            st.stop()
+
+    # =========================
+    # NORMAL RAG ROUTE
+    # =========================
 
     with st.chat_message("assistant"):
 
@@ -117,6 +259,8 @@ if question:
                     "I couldn't find that information "
                     "in the university documents."
                 )
+
+                sources = []
 
             else:
 
@@ -150,9 +294,7 @@ if question:
 
         if sources:
 
-            st.markdown(
-                "### Sources"
-            )
+            st.markdown("### Sources")
 
             for source in sources:
 
