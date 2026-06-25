@@ -1,12 +1,16 @@
 import time
 
+from src.memory import save_chat
+
 import streamlit as st
+
+from src.intent import classify_intent
 
 from src.catalog import (
     get_masters,
-    get_bachelors,
     get_special_programs,
-    get_english_programs
+    get_english_programs,
+    get_programs_by_ects
 )
 
 from src.llm import load_llm
@@ -38,36 +42,65 @@ with st.sidebar:
 
     st.markdown("---")
 
-    st.subheader("Quick Questions")
+    st.subheader("Quick Actions")
 
-    if st.button("Application Process"):
-        st.session_state.quick_question = (
-            "How do I apply?"
-        )
+    with st.expander(
+        "🎓 Programs",
+        expanded=True
+    ):
 
-    if st.button("Student Visa"):
-        st.session_state.quick_question = (
-            "How do I get a student visa?"
-        )
+        if st.button(
+            "Master Programs"
+        ):
+            st.session_state.quick_question = (
+                "What master's programs are available?"
+            )
 
-    if st.button("Dormitories"):
-        st.session_state.quick_question = (
-            "What dormitories are available?"
-        )
+        if st.button(
+            "English Programs"
+        ):
+            st.session_state.quick_question = (
+                "Which programs are taught in English?"
+            )
 
-    if st.button("Master Programs"):
-        st.session_state.quick_question = (
-            "What master's programs are available?"
-        )
+    with st.expander(
+        "🛂 Student Visa"
+    ):
 
-    if st.button("English Programs"):
-        st.session_state.quick_question = (
-            "Which programs are taught in English?"
-        )
+        if st.button(
+            "Visa Guide"
+        ):
+            st.session_state.quick_question = (
+                "How do I get a student visa?"
+            )
+
+    with st.expander(
+        "🏠 Accommodation"
+    ):
+
+        if st.button(
+            "Dormitories"
+        ):
+            st.session_state.quick_question = (
+                "What dormitories are available?"
+            )
+
+    with st.expander(
+        "📝 Admission"
+    ):
+
+        if st.button(
+            "Application Process"
+        ):
+            st.session_state.quick_question = (
+                "How do I apply?"
+            )
 
     st.markdown("---")
 
-    if st.button("Clear Chat"):
+    if st.button(
+        "Clear Chat"
+    ):
         clear_chat()
         st.rerun()
 
@@ -78,7 +111,9 @@ with st.sidebar:
         mime="application/json"
     )
 
-st.title("🎓 StudyBridge Assistant")
+st.title(
+    "🎓 StudyBridge Assistant"
+)
 
 st.caption(
     "TH Bingen University Information Assistant"
@@ -86,8 +121,13 @@ st.caption(
 
 for msg in st.session_state.messages:
 
-    with st.chat_message(msg["role"]):
-        st.markdown(msg["content"])
+    with st.chat_message(
+        msg["role"]
+    ):
+
+        st.markdown(
+            msg["content"]
+        )
 
 question = st.chat_input(
     "Ask a question..."
@@ -95,7 +135,9 @@ question = st.chat_input(
 
 if "quick_question" in st.session_state:
 
-    question = st.session_state.quick_question
+    question = (
+        st.session_state.quick_question
+    )
 
     del st.session_state.quick_question
 
@@ -108,31 +150,42 @@ if question:
         }
     )
 
-    with st.chat_message("user"):
+    save_chat(
+        st.session_state.messages
+    )
+
+    with st.chat_message(
+        "user"
+    ):
         st.markdown(question)
 
     normalized = question.lower()
 
-    # =========================
-    # MASTER PROGRAMS ROUTE
-    # =========================
+    intent = classify_intent(
+        question
+    )
 
-    if (
-        "master" in normalized
-        and (
-            "program" in normalized
-            or "course" in normalized
-        )
-    ):
+    # ==================================
+    # MASTER PROGRAMS
+    # ==================================
+
+    if intent == "catalog":
 
         programs = get_masters()
 
-        answer = "### Available Master's Programs\n\n"
+        answer = (
+            "### Available Master's Programs\n\n"
+        )
 
         for p in programs:
-            answer += f"- {p['program_name']}\n"
 
-        with st.chat_message("assistant"):
+            answer += (
+                f"- {p['program_name']}\n"
+            )
+
+        with st.chat_message(
+            "assistant"
+        ):
             st.markdown(answer)
 
         st.session_state.messages.append(
@@ -142,29 +195,30 @@ if question:
             }
         )
 
+        save_chat(
+            st.session_state.messages
+        )
+
         st.stop()
 
-    # =========================
-    # ENGLISH PROGRAMS ROUTE
-    # =========================
+    # ==================================
+    # ENGLISH PROGRAMS
+    # ==================================
 
-    if (
-        "english" in normalized
-        and (
-            "program" in normalized
-            or "course" in normalized
+    if intent == "english_programs":
+
+        programs = (
+            get_english_programs()
         )
-    ):
 
-        programs = get_english_programs()
-
-        answer = "### English-Taught Programs\n\n"
+        answer = (
+            "### English-Taught Programs\n\n"
+        )
 
         if not programs:
 
             answer += (
-                "No English-taught programs "
-                "found in catalog."
+                "No English-taught programs found."
             )
 
         else:
@@ -175,14 +229,19 @@ if question:
                     f"- {p['program_name']}"
                 )
 
-                if p.get("duration"):
+                if p.get(
+                    "duration"
+                ):
+
                     answer += (
                         f" ({p['duration']})"
                     )
 
                 answer += "\n"
 
-        with st.chat_message("assistant"):
+        with st.chat_message(
+            "assistant"
+        ):
             st.markdown(answer)
 
         st.session_state.messages.append(
@@ -192,18 +251,74 @@ if question:
             }
         )
 
+        save_chat(
+            st.session_state.messages
+        )
+
         st.stop()
 
-    # =========================
+    # ==================================
+    # ECTS SEARCH
+    # ==================================
+
+    if intent == "ects":
+
+        programs = (
+            get_programs_by_ects(
+                90
+            )
+        )
+
+        answer = (
+            "### Programs with 90 ECTS\n\n"
+        )
+
+        if not programs:
+
+            answer += (
+                "No programs found."
+            )
+
+        else:
+
+            for p in programs:
+
+                answer += (
+                    f"- {p['program_name']}\n"
+                )
+
+        with st.chat_message(
+            "assistant"
+        ):
+            st.markdown(answer)
+
+        st.session_state.messages.append(
+            {
+                "role": "assistant",
+                "content": answer
+            }
+        )
+
+        save_chat(
+            st.session_state.messages
+        )
+
+        st.stop()
+
+    # ==================================
     # COMPUTER SCIENCE PROGRAM
-    # =========================
+    # ==================================
 
     if (
-        "computer science" in normalized
-        or "informatics" in normalized
+        "computer science"
+        in normalized
+        or "informatics"
+        in normalized
     ):
 
-        programs = get_special_programs()
+        programs = (
+            get_special_programs()
+        )
 
         answer = ""
 
@@ -211,7 +326,9 @@ if question:
 
             if (
                 "computer science"
-                in p["program_name"].lower()
+                in p[
+                    "program_name"
+                ].lower()
             ):
 
                 answer = f"""
@@ -229,7 +346,9 @@ if question:
 
         if answer:
 
-            with st.chat_message("assistant"):
+            with st.chat_message(
+                "assistant"
+            ):
                 st.markdown(answer)
 
             st.session_state.messages.append(
@@ -239,18 +358,28 @@ if question:
                 }
             )
 
+            save_chat(
+                st.session_state.messages
+            )
+
             st.stop()
 
-    # =========================
-    # NORMAL RAG ROUTE
-    # =========================
+    # ==================================
+    # RAG ROUTE
+    # ==================================
 
-    with st.chat_message("assistant"):
+    with st.chat_message(
+        "assistant"
+    ):
 
-        with st.spinner("Searching documents..."):
+        with st.spinner(
+            "Searching documents..."
+        ):
 
-            context, sources, docs = retrieve_context(
-                question
+            context, sources, docs = (
+                retrieve_context(
+                    question
+                )
             )
 
             if not context.strip():
@@ -264,8 +393,10 @@ if question:
 
             else:
 
-                history = get_chat_history(
-                    st.session_state.messages
+                history = (
+                    get_chat_history(
+                        st.session_state.messages
+                    )
                 )
 
                 prompt = build_prompt(
@@ -274,11 +405,15 @@ if question:
                     history
                 )
 
-                response = llm.invoke(
-                    prompt
+                response = (
+                    llm.invoke(
+                        prompt
+                    )
                 )
 
-                answer = response.content
+                answer = (
+                    response.content
+                )
 
         placeholder = st.empty()
 
@@ -286,15 +421,21 @@ if question:
 
         for word in answer.split():
 
-            streamed += word + " "
+            streamed += (
+                word + " "
+            )
 
-            placeholder.markdown(streamed)
+            placeholder.markdown(
+                streamed
+            )
 
             time.sleep(0.01)
 
         if sources:
 
-            st.markdown("### Sources")
+            st.markdown(
+                "### Sources"
+            )
 
             for source in sources:
 
@@ -309,22 +450,38 @@ if question:
                     st.write(
                         source["preview"]
                     )
+
         source_names = []
 
         for s in sources:
 
-            if isinstance(s, dict):
+            if isinstance(
+                s,
+                dict
+            ):
 
                 source_names.append(
                     s["source"]
                 )
 
+        suggestions = """
+
+### Suggested Questions
+
+- What are the admission requirements?
+- Which programs are taught in English?
+- What dormitories are available?
+- How do I apply?
+"""
+
         final_message = f"""
 {answer}
 
+{suggestions}
+
 ### Sources
 
-{chr(10).join(f"- {s}" for s in sources)}
+{chr(10).join(f"- {s}" for s in source_names)}
 """
 
     st.session_state.messages.append(
@@ -332,4 +489,8 @@ if question:
             "role": "assistant",
             "content": final_message
         }
+    )
+
+    save_chat(
+        st.session_state.messages
     )

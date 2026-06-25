@@ -13,32 +13,43 @@ def load_catalog():
 
 def get_masters():
 
-    return load_catalog()["masters"]
-
-
-def get_bachelors():
-
-    catalog = load_catalog()
-
-    return catalog.get(
-        "bachelors",
+    return load_catalog().get(
+        "masters",
         []
     )
 
 
 def get_special_programs():
 
-    return load_catalog()["special_programs"]
+    return load_catalog().get(
+        "special_programs",
+        []
+    )
 
 
 def get_english_programs():
 
-    programs = []
+    return [
+
+        p
+
+        for p in get_special_programs()
+
+        if p.get("language")
+        == "English"
+    ]
+
+
+def get_programs_by_ects(
+    ects
+):
+
+    results = []
 
     for p in get_special_programs():
 
-        if p.get("language") == "English":
+        if p.get("ects") == ects:
 
-            programs.append(p)
+            results.append(p)
 
-    return programs
+    return results

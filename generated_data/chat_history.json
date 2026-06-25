@@ -1,0 +1,34 @@
+[
+    {
+        "role": "user",
+        "content": "What master's programs are available?"
+    },
+    {
+        "role": "assistant",
+        "content": "### Available Master's Programs\n\n- Elektrotechnik\n- Energie-Betriebsmanagement\n- Energie-, Gebäude- und Umweltmanagement\n- Informatik\n- Informatik (Fernstudiengang)\n- Landwirtschaft und Umwelt\n- Maschinenbau\n- Prozesstechnik\n- Wirtschaftsingenieurwesen\n"
+    },
+    {
+        "role": "user",
+        "content": "Which programs are taught in English?"
+    },
+    {
+        "role": "assistant",
+        "content": "### Available Master's Programs\n\n- Elektrotechnik\n- Energie-Betriebsmanagement\n- Energie-, Gebäude- und Umweltmanagement\n- Informatik\n- Informatik (Fernstudiengang)\n- Landwirtschaft und Umwelt\n- Maschinenbau\n- Prozesstechnik\n- Wirtschaftsingenieurwesen\n"
+    },
+    {
+        "role": "user",
+        "content": "How do I get a student visa?"
+    },
+    {
+        "role": "assistant",
+        "content": "\n### How to Obtain a Student Visa\n\n1. **Register your home address in Germany at the Residents' Registration Office**.\n2. **Book an appointment with the competent foreigners authority**.\n3. **Request a list of required documents and start preparation**.\n4. **Apply for the residence permit for studying (Section 16b of the Residence Act [AufenthG])**.\n5. **Fees may add up to €100 (Sections 45 ff. of the Residence Ordinance [AufenthV]).**\n\nFor international applicants, it is important to provide proof that you possess the necessary language skills and meet the requirements for studying at Bingen University. If you fulfill these requirements and have chosen a degree course corresponding to your interests, you can apply online through the Registrar’s Office.\n\nPlease note that students do not need a residence permit for their studies in Germany; instead, they register for a room in a student residence before arriving in Germany. The application deadlines are provided by individual universities, so it is important to keep track of these dates and ensure compliance with the prescribed numerus clausus requirements.\n\n\n\n### Suggested Questions\n\n- What are the admission requirements?\n- Which programs are taught in English?\n- What dormitories are available?\n- How do I apply?\n\n\n### Sources\n\n- data\\pdfs\\Visa-guide.pdf\n- website_data_en.json\n- data\\pdfs\\Visa-guide.pdf\n- website_data_en.json\n- data\\pdfs\\Fact_Sheet_.pdf\n- data\\pdfs\\Checklist-For-student-visa.pdf\n"
+    },
+    {
+        "role": "user",
+        "content": "What dormitories are available?"
+    },
+    {
+        "role": "assistant",
+        "content": "\n### Available Dormitories\n\nThe university offers several dormitory options for international students. The main campus in Bingen has 86 furnished units, and there is also a dormitory in Mainz operated by Studierendenwerk Mainz. This dormitory provides one-bedroom apartments with private bathrooms and kitchens equipped with closets, shelves, beds, desks, chairs, laundry rooms, common rooms (such as movie-, music room or bar), and a laundry facility.\n\n### Additional Information\n\n- **Location**: The Bingen dormitory is centrally located in the city of Bingen.\n- **Availability**: There is no guarantee that you will get a room in Bingen due to availability. It's recommended to book your housing through Studierendenwerk Mainz as soon as possible.\n- **Contact**: For any questions, contact Studierendenwerk Mainz at their office located in Building 5 Room 319.\n\n### Contact Information\n\n- **Office Name**: Zentralverwaltung\n- **Building Number**: Building 5\n- **Room Number**: Room 319\n- **Email Address**: [johanna.scarongella@bingenuas.de](mailto:johanna.scarongella@bingenuas.de)\n- **Phone Number**: (06132) 784 55\n\n### Additional Resources\n\nFor more information about the dormitories and housing options, visit:\n- [Studierendenwerk Mainz Website](https://www.studierendenwerk-mainz.de/en/wohnen)\n\nThis comprehensive guide should help you navigate your way through Bingen UAS's student life.\n\n\n\n### Suggested Questions\n\n- What are the admission requirements?\n- Which programs are taught in English?\n- What dormitories are available?\n- How do I apply?\n\n\n### Sources\n\n- website_data_en.json\n- data\\pdfs\\Information Folder for Residents.pdf\n- website_data_en.json\n- data\\pdfs\\Information Folder for Residents.pdf\n- data\\pdfs\\Dormitory Brochure.pdf\n- data\\pdfs\\Dormitory Brochure.pdf\n"
+    }
+]
