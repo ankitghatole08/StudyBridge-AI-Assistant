@@ -24,14 +24,26 @@ def retrieve_context(
         )
 
         sources.append(
-            doc.metadata.get(
-                "source",
-                "Unknown Source"
-            )
+            {
+                "source": doc.metadata.get(
+                    "source",
+                    "Unknown Source"
+                ),
+
+                "preview": doc.metadata.get(
+                    "preview",
+                    ""
+                ),
+
+                "chunk_id": doc.metadata.get(
+                    "chunk_id",
+                    -1
+                )
+            }
         )
 
     return (
         "\n\n".join(context_parts),
-        list(set(sources)),
+        sources,
         docs
     )

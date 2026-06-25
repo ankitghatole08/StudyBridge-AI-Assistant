@@ -298,11 +298,26 @@ if question:
 
             for source in sources:
 
-                with st.expander(source):
+                with st.expander(
+                    source["source"]
+                ):
+
+                    st.caption(
+                        f"Chunk ID: {source['chunk_id']}"
+                    )
 
                     st.write(
-                        "Document used for answer generation."
+                        source["preview"]
                     )
+        source_names = []
+
+        for s in sources:
+
+            if isinstance(s, dict):
+
+                source_names.append(
+                    s["source"]
+                )
 
         final_message = f"""
 {answer}

@@ -5,12 +5,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_chroma import Chroma
 
 from src.loader import load_pdfs
 from src.loader import load_json
 from src.vectorstore import get_embedding_model
-
-from langchain_chroma import Chroma
 
 
 print("Loading documents...")
@@ -25,7 +24,9 @@ documents.extend(
     )
 )
 
-print(f"Loaded {len(documents)} documents")
+print(
+    f"Loaded {len(documents)} documents"
+)
 
 splitter = RecursiveCharacterTextSplitter(
     chunk_size=800,
@@ -36,7 +37,17 @@ chunks = splitter.split_documents(
     documents
 )
 
-print(f"Created {len(chunks)} chunks")
+print(
+    f"Created {len(chunks)} chunks"
+)
+
+for i, chunk in enumerate(chunks):
+
+    chunk.metadata["chunk_id"] = i
+
+    chunk.metadata["preview"] = (
+        chunk.page_content[:250]
+    )
 
 embeddings = get_embedding_model()
 
@@ -46,4 +57,10 @@ db = Chroma.from_documents(
     persist_directory="chroma_db"
 )
 
-print("Vector DB created successfully")
+print(
+    f"Indexed {len(chunks)} chunks"
+)
+
+print(
+    "Vector DB created successfully"
+)
